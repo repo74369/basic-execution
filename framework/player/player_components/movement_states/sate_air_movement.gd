@@ -5,6 +5,7 @@ extends MovementState
 @export var air_control_speed: float = 5
 @export_range(0,1,0.1) var horizontal_force_influence = 1.0
 @export var custom_double_jump_speed: float = 10.0
+@export_range(1.0,20.0,0.1) var double_jump_look_influence:float = 10.0
 
 var _air_time: float = 0
 
@@ -56,7 +57,7 @@ func _physics_update(delta: float, player_info: PlayerInfo) -> void:
 			jump_speed = custom_double_jump_speed
 		var forward = -player_character.transform.basis.z.normalized()
 		# Jump preserving speed on the direction player is facing based on the influence
-		var horizontal_velocity = forward * horizontal_force_influence * player_info.current_speed
+		var horizontal_velocity = forward * horizontal_force_influence * double_jump_look_influence
 		var final_jump_velocity = horizontal_velocity + Vector3(0, jump_speed, 0)
-		player_info.velocity = final_jump_velocity
+		player_info.velocity += final_jump_velocity
 	super._physics_update(delta, player_info)

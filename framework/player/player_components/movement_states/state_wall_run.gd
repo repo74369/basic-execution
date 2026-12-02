@@ -55,6 +55,9 @@ func _can_enter(_player_info: PlayerInfo) -> bool:
 	if (Time.get_ticks_msec() / 1000.0) - _last_wall_jump_time < wall_jump_cooldown:
 		return false
 
+	if _player_info.is_wall_running and (_wall_run_timer >= wall_run_duration or _has_wall_jumped):
+		return false
+
 	_query_wall_detection(_player_info)
 	if not _wall_query_detection_result["wall_detected"]:
 		return false
@@ -110,9 +113,12 @@ func _on_enter(_player_info: PlayerInfo) -> void:
 		
 		# Smoothly redirect player momentum along wall run direction
 		var run_dir = _get_wall_run_direction(_player_info)
-		var current_speed = max(_player_info.velocity.length(), _player_info.max_run_speed)
-		current_speed = min(current_speed + wall_run_speed_boost, wall_run_max_speed)
-		_player_info.velocity = run_dir * current_speed
+		if stop_without_input and _player_info.input_dir.length_squared() < 0.01:
+			_player_info.velocity = run_dir * min(_player_info.velocity.length(), wall_run_max_speed)
+		else:
+			var current_speed = max(_player_info.velocity.length(), _player_info.max_run_speed)
+			current_speed = min(current_speed + wall_run_speed_boost, wall_run_max_speed)
+			_player_info.velocity = run_dir * current_speed
 
 	_tilt_camera()
 
@@ -202,11 +208,15 @@ func _get_wall_run_direction(_player_info: PlayerInfo) -> Vector3:
 	
 	var final_move_direction: Vector3 = horizontal_direction.normalized()
 	if allow_look_influence and player_character.player_neck and virtical_look_influence > 0.0:
-		var wall_up_slope = _wall_query_detection_result["wall_normal"].cross(horizontal_direction)
-		var look_dir = -player_character.player_neck.global_transform.basis.z
-		var pitch_factor: float = look_dir.dot(player_character.global_transform.basis.y)
+		var wall_normal: Vector3 = _wall_query_detection_result["wall_normal"]
+		var player_up: Vector3 = player_character.global_transform.basis.y
+		var wall_up_slope: Vector3 = player_up.slide(wall_normal).normalized() # 
+		if wall_up_slope.is_zero_approx():
+			wall_up_slope = player_up
+		var look_dir: Vector3 = -player_character.player_neck.global_transform.basis.z
+		var pitch_factor: float = look_dir.dot(player_up)
 		var vertical_influence: Vector3 = wall_up_slope * (pitch_factor * virtical_look_influence)
-		final_move_direction = (horizontal_direction + vertical_influence).normalized()
+		final_move_direction = (final_move_direction + vertical_influence).normalized()
 	
 	return final_move_direction
 
@@ -266,13 +276,16 @@ func _physics_update(_delta: float, _player_info: PlayerInfo) -> void:
 		_lost_wall_time = 0.0
 		
 	var move_direction: Vector3 = _get_wall_run_direction(_player_info)
-	var target_speed = clamp(_player_info.max_run_speed + wall_run_speed_boost, 0.0, wall_run_max_speed)
-	var target_velocity = move_direction * target_speed
-	
-	# Accelerate towards target velocity without wiping out velocity
-	var current_velocity = _player_info.velocity
-	var accel = PhysicsUtils.accelerate_toward(current_velocity, target_velocity, _player_info.acceleration, _delta)
-	_player_info.velocity += accel * _delta
+	if stop_without_input and _player_info.input_dir.length_squared() < 0.01:
+		_player_info.velocity = _player_info.velocity.lerp(Vector3.ZERO, clamp(_player_info.acceleration * 0.3 * _delta, 0.0, 1.0))
+	else:
+		var target_speed = clamp(_player_info.max_run_speed + wall_run_speed_boost, 0.0, wall_run_max_speed)
+		var target_velocity = move_direction * target_speed
+
+		# Accelerate towards target velocity without wiping out velocity
+		var current_velocity = _player_info.velocity
+		var accel = PhysicsUtils.accelerate_toward(current_velocity, target_velocity, _player_info.acceleration, _delta)
+		_player_info.velocity += accel * _delta
 	
 	# Keep player securely attached to the wall
 	_apply_wall_normal_force(_player_info)

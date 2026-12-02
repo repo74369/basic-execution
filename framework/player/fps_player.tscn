@@ -81,6 +81,7 @@ metadata/_custom_type_script = "uid://doetm16ucoh2s"
 
 [node name="WallRunState" type="Node" parent="MovementController" unique_id=101090512]
 script = ExtResource("11_mwyeb")
+allow_look_influence = true
 priority = 40
 metadata/_custom_type_script = "uid://cka63ob31vsmn"
 

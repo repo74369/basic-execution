@@ -11,13 +11,36 @@ enum WEAPON_TYPE {PROJECTILE, HITSCAN}
 @export var fire_type: FIRE_TYPE
 @export var mag_size: float
 @export var weapon_type: WEAPON_TYPE
+## Fire rate in rounds per seconds
+@export var fire_rate:float
+## Reload time in seconds
+@export var reload_time:float
+## Applicable only for burst fire weapons
+@export var burst_count:float = 3
+@export var horizontal_bullet_spread:float
+@export var vertical_bullet_spread:float
+@export var weapon_recoil_force:float
 
 @export_category("Damage Info")
+## Ignored if damage curve is set
+@export var max_range:float
+## Ignored if damage curve is set
+@export var max_damage:float
 @export var damage_curve: Curve
+@export var damage_to_impulse_ratio:float = 0.1
 
 @export_category("Bullet")
 ## Used for collosion detection for projectie weapons and just for visual for raycast weapons
-@export var projectile_scene_path: PackedScene
-
-@export_category("Projectile Weapon Specific")
+@export var projectile_scene: PackedScene
+## Applicable only for projectile weapons
 @export var projectile_speed: float
+
+@export_category("Hit Effects")
+@export var default_hit_effect: HitEffects
+
+@export_category("Explosion")
+@export var explode_on_hit: bool
+@export var explosion_radius: float
+@export var explosion_damage: float
+@export var explosion_force: float
+@export var damage_falloff_rate:float = 0.01
