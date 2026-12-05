@@ -5,6 +5,10 @@ enum WEAPON_SLOT {PRIMARY, SECONDARY, TERTIARY, SPECIAL}
 enum FIRE_TYPE {FULL_AUTO, SEMI_AUTO, SINGLE_SHOT, BURST_FIRE}
 enum WEAPON_TYPE {PROJECTILE, HITSCAN}
 
+@export_category("Weapon Scene Path")
+@export_file("*.tscn") var weapon_scene_path:String
+@export_file("*.tscn") var pickup_scene_path:String
+
 @export_category("Weapon Info")
 @export var weapon_name: String
 @export var weapon_slot: WEAPON_SLOT
@@ -20,6 +24,7 @@ enum WEAPON_TYPE {PROJECTILE, HITSCAN}
 @export var horizontal_bullet_spread:float
 @export var vertical_bullet_spread:float
 @export var weapon_recoil_force:float
+@export var ammo_type:AmmoType
 
 @export_category("Damage Info")
 ## Ignored if damage curve is set
