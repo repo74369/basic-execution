@@ -66,6 +66,8 @@ metadata/_custom_type_script = "uid://dpto1sgqyrqk4"
 
 [node name="AirMovementState" type="Node" parent="MovementController" unique_id=723293300]
 script = ExtResource("7_ysie7")
+horizontal_force_influence = 0.5
+custom_double_jump_speed = 5.0
 priority = 10
 metadata/_custom_type_script = "uid://bqlhkjdqobs2q"
 

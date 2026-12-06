@@ -7,10 +7,14 @@ class_name WeaponBase
 @export var muzzle_flash_scene: PackedScene
 @export var shell_scene: PackedScene
 
+@export var weapon_animation_player:AnimationPlayer
+
 signal fired(recoil_force: float)
 signal reloaded
 signal ammo_changed(current_mag: int, mag_size: int)
 signal dry_fired
+signal equiped
+signal unequiped
 
 var current_mag: int
 var can_fire:bool = false
@@ -18,7 +22,7 @@ var is_reload_active:bool = false
 
 func _ready()->void:
 	current_mag = weapon_data.mag_size
-	ammo_changed.emit()
+	ammo_changed.emit(current_mag,weapon_data.mag_size)
 
 func can_trigger()->bool:
 	if is_reload_active:
@@ -160,3 +164,45 @@ func _spawn_decal(decal_scene:PackedScene,position:Vector3,normal:Vector3,alive_
 func _on_projectile_hit(collider:Object, hit_position:Vector3, hit_normal:Vector3, travelled_distance:float, origin_position:Vector3)->void:
 	if collider is Node3D:
 		_process_hit(collider,hit_normal,hit_position, origin_position, weapon_data.explode_on_hit)
+
+func play_equip_animation()->void:
+	weapon_animation_player.play("equip")
+	await weapon_animation_player.animation_finished
+	equiped.emit()
+
+func play_unequip_animation()->void:
+	weapon_animation_player.play("unequip")
+	await weapon_animation_player.animation_finished
+	unequiped.emit()
+
+func _dry_fire():
+	pass
+
+func fire(aim_origin:Vector3,
+		aim_direction:Vector3,
+		exclude_rids:Array[RID],
+		hit_mask:int)->void:
+	if current_mag <= 0:
+		_dry_fire()
+		dry_fired.emit()
+		return
+	if weapon_data.weapon_type == weapon_data.WEAPON_TYPE.HITSCAN:
+		_hit_scan_fire(aim_origin,aim_direction,exclude_rids,hit_mask)
+	elif weapon_data.weapon_type == weapon_data.WEAPON_TYPE.PROJECTILE:
+		_projectile_fire(aim_origin,aim_direction,exclude_rids,hit_mask)
+	current_mag -= 1
+	ammo_changed.emit(current_mag,weapon_data.mag_size)
+	weapon_animation_player.play("fire")
+	await weapon_animation_player.animation_finished
+	fired.emit(weapon_data.weapon_recoil_force)
+
+func reload()->void:
+	if not can_reload():
+		return
+	is_reload_active = true
+	weapon_animation_player.play("reload")
+	await weapon_animation_player.animation_finished
+	current_mag = weapon_data.mag_size
+	ammo_changed.emit(current_mag,weapon_data.mag_size)
+	is_reload_active = false
+	reloaded.emit()

@@ -13,7 +13,7 @@ enum WEAPON_TYPE {PROJECTILE, HITSCAN}
 @export var weapon_name: String
 @export var weapon_slot: WEAPON_SLOT
 @export var fire_type: FIRE_TYPE
-@export var mag_size: float
+@export var mag_size: int
 @export var weapon_type: WEAPON_TYPE
 ## Fire rate in rounds per seconds
 @export var fire_rate:float

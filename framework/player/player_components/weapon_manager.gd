@@ -1,68 +1,166 @@
 class_name WeaponManager
 extends Node
 
+@export var weapon_holder:Node3D
+@export var player_camera:Camera3D
+@export var throw_force:float = 10.0
+@export var use_unequip_animation:bool = true
+@export_flags_3d_physics var collision_mask:int = 1
+
 @export var weapon_inventory:Dictionary[WeaponData.WEAPON_SLOT,WeaponBase] = {
-    WeaponData.WEAPON_SLOT.PRIMARY:null,
-    WeaponData.WEAPON_SLOT.SECONDARY:null,
-    WeaponData.WEAPON_SLOT.TERTIARY:null,
-    WeaponData.WEAPON_SLOT.SPECIAL:null
+	WeaponData.WEAPON_SLOT.PRIMARY:null,
+	WeaponData.WEAPON_SLOT.SECONDARY:null,
+	WeaponData.WEAPON_SLOT.TERTIARY:null,
+	WeaponData.WEAPON_SLOT.SPECIAL:null
 }
 @export var ammo_reserve:Dictionary[AmmoType,int] = {}
 
 var active_weapon_slot:WeaponData.WEAPON_SLOT
-
+var next_and_previous_slots:Dictionary = {
+	WeaponData.WEAPON_SLOT.PRIMARY:{"next":WeaponData.WEAPON_SLOT.SECONDARY,"previous":WeaponData.WEAPON_SLOT.SPECIAL},
+	WeaponData.WEAPON_SLOT.SECONDARY:{"next":WeaponData.WEAPON_SLOT.TERTIARY,"previous":WeaponData.WEAPON_SLOT.PRIMARY},
+	WeaponData.WEAPON_SLOT.TERTIARY:{"next":WeaponData.WEAPON_SLOT.SPECIAL,"previous":WeaponData.WEAPON_SLOT.SECONDARY},
+	WeaponData.WEAPON_SLOT.SPECIAL:{"next":WeaponData.WEAPON_SLOT.PRIMARY,"previous":WeaponData.WEAPON_SLOT.TERTIARY}  
+}
 
 const META_KEY = 'weapon_manager'
-
+var _parent:Node3D
+var _auto_fire_timer:float = 0.0
+var _single_shot_fire_lock:bool = false
 
 func _ready() -> void:
-    owner.set_meta(META_KEY,self)
-    # In case the parent is not the owner
-    get_parent().set_meta(META_KEY,self)
-    for weapon_slot in weapon_inventory:
-        if weapon_inventory[weapon_slot]:
-            active_weapon_slot = weapon_slot
-            break
+	owner.set_meta(META_KEY,self)
+	# In case the parent is not the owner
+	get_parent().set_meta(META_KEY,self)
+	for weapon_slot in weapon_inventory:
+		if weapon_inventory[weapon_slot]:
+			active_weapon_slot = weapon_slot
+			break
+	_parent = get_parent() as Node3D
 
 func has_weapon(weapon_data:WeaponData):
-    if weapon_inventory.get(weapon_data.weapon_slot).weapon_data == weapon_data:
-        return true
-    return false
+	if weapon_inventory.get(weapon_data.weapon_slot).weapon_data == weapon_data:
+		return true
+	return false
 
 func needs_ammo(weapon_data:WeaponData):
-    if ammo_reserve.get(weapon_data) < weapon_data.ammo_type.max_reserve:
-        return true
-    return false
+	if ammo_reserve.get(weapon_data) < weapon_data.ammo_type.max_reserve:
+		return true
+	return false
 
 func add_ammo(weapon_data:WeaponData,ammo_refill_count:int):
-    var current_ammo = ammo_reserve.get(weapon_data)
-    if current_ammo:
-        # Always check if needs ammo, else ammo_to_add can end up negative
-        var ammo_to_add = weapon_data.ammo_type.max_reserve - current_ammo if needs_ammo(weapon_data) else 0
-        ammo_reserve.set(weapon_data,clampi(current_ammo+ammo_to_add,0,weapon_data.ammo_type.max_reserve))
-        return ammo_to_add
-    else:
-        ammo_reserve.set(weapon_data,clampi(ammo_refill_count,0,weapon_data.ammo_type.max_reserve))
-        return ammo_refill_count if ammo_refill_count < weapon_data.ammo_type.max_reserve else weapon_data.ammo_type.max_reserve
+	var current_ammo = ammo_reserve.get(weapon_data)
+	if current_ammo:
+		# Always check if needs ammo, else ammo_to_add can end up negative
+		var ammo_to_add = weapon_data.ammo_type.max_reserve - current_ammo if needs_ammo(weapon_data) else 0
+		ammo_reserve.set(weapon_data,clampi(current_ammo+ammo_to_add,0,weapon_data.ammo_type.max_reserve))
+		return ammo_to_add
+	else:
+		ammo_reserve.set(weapon_data,clampi(ammo_refill_count,0,weapon_data.ammo_type.max_reserve))
+		return ammo_refill_count if ammo_refill_count < weapon_data.ammo_type.max_reserve else weapon_data.ammo_type.max_reserve
 
 func get_active_weapon():
-    if not active_weapon_slot:
-        push_error("No active weapon set")
-        return null
-    return weapon_inventory[active_weapon_slot]
-    
+	if not active_weapon_slot:
+		push_error("No active weapon set")
+		return null
+	return weapon_inventory[active_weapon_slot]
+	
 
 func _equip_weapon_at_slot(slot:WeaponData.WEAPON_SLOT):
-    if weapon_inventory[slot]:
-        pass
+	if not weapon_inventory[slot]:
+		return
+	if active_weapon_slot == slot:
+		return
+	if weapon_inventory[active_weapon_slot]:
+		if use_unequip_animation:
+			weapon_inventory[active_weapon_slot].play_unequip_animation()
+			await weapon_inventory[active_weapon_slot].unequiped
+		weapon_inventory[active_weapon_slot].hide()
+	active_weapon_slot = slot
+	weapon_inventory[slot].show()
+	weapon_inventory[slot].play_equip_animation()
 
 func _equip_next_weapon():
-    pass
+	_equip_weapon_at_slot(next_and_previous_slots[active_weapon_slot]["next"])
 
 func _equip_previous_weapon():
-    pass
+	_equip_weapon_at_slot(next_and_previous_slots[active_weapon_slot]["previous"])
 
 
 
 func equip_or_swap(weapon_data:WeaponData):
-    pass
+	# Instantiate new weapon
+	var weapon = load(weapon_data.weapon_scene_path).instantiate()
+	if not weapon or weapon is not WeaponBase:
+		return
+	if not weapon_holder:
+		push_error("weapon pickup will not work without a valid weapon holder")
+	weapon_holder.add_child(weapon)
+	if not weapon_inventory[weapon_data.weapon_slot]:
+		weapon_inventory[weapon_data.weapon_slot] = weapon
+	else:
+		throw_weapon(weapon_data.weapon_slot)
+		weapon_inventory[weapon_data.weapon_slot] = weapon
+	if not weapon_inventory[active_weapon_slot]:
+		_equip_weapon_at_slot(weapon_data.weapon_slot)
+
+func throw_weapon(slot:WeaponData.WEAPON_SLOT):
+	var weapon = weapon_inventory[slot]
+	if weapon:
+		# Spawn the weapon pickup scene and drop it in the world
+		var weapon_pickup = load(weapon.weapon_data.pickup_scene_path).instantiate()
+		if weapon_pickup:
+			get_tree().current_scene.add_child(weapon_pickup)
+			var forward_direction := -_parent.global_transform.basis.z
+			if weapon_holder:
+				forward_direction = -weapon_holder.global_transform.basis.z
+			if weapon_pickup is RigidBody3D:
+				weapon_pickup.apply_impulse(forward_direction*throw_force)
+			elif weapon_pickup is Node3D:
+				var default_drop_distance:float = 1.0
+				weapon_pickup.global_position = weapon_pickup.global_position + forward_direction*default_drop_distance
+		# Free existing weapon and set slot to null				
+		weapon.queue_free()
+		weapon_inventory[slot] = null
+
+func _fire():
+	if player_camera:
+		weapon_inventory[active_weapon_slot].fire(player_camera.global_position, 
+																-player_camera.global_transform.basis.z, 
+																[_parent.get_rid()],
+																collision_mask)
+	else:
+		weapon_inventory[active_weapon_slot].fire(weapon_holder.global_position,
+																-weapon_holder.global_transform.basis.z,
+																[_parent.get_rid()],
+																collision_mask)
+
+func _physics_process(delta: float) -> void:
+	# Full Auto fire logic in _physics_process
+	if Input.is_action_pressed("fire") and \
+		weapon_inventory[active_weapon_slot] and \
+		weapon_inventory[active_weapon_slot].weapon_data.fire_type == WeaponData.FIRE_TYPE.FULL_AUTO:
+		if _auto_fire_timer >= 1/weapon_inventory[active_weapon_slot].weapon_data.fire_rate:
+			_auto_fire_timer = 0.0
+			_fire()
+	_auto_fire_timer += delta
+	# make sure _auto_fire_timer does not go out of bounds
+	if _auto_fire_timer > 1/weapon_inventory[active_weapon_slot].weapon_data.fire_rate:
+		_auto_fire_timer = 1/weapon_inventory[active_weapon_slot].weapon_data.fire_rate
+
+func _input(event: InputEvent) -> void:
+	# Tap fire logic in _input
+	if event.is_action_pressed("fire") and \
+		weapon_inventory[active_weapon_slot]:
+		match weapon_inventory[active_weapon_slot].weapon_data.fire_type:
+			WeaponData.FIRE_TYPE.SEMI_AUTO:
+				_fire()
+			WeaponData.FIRE_TYPE.BURST_FIRE:
+				for burst_i in range(weapon_inventory[active_weapon_slot].weapon_data.burst_count):
+					_fire()
+			WeaponData.FIRE_TYPE.SINGLE_SHOT:
+				if not _single_shot_fire_lock:
+					_fire()
+					_single_shot_fire_lock = true
+					await weapon_inventory[active_weapon_slot].fired
+					_single_shot_fire_lock = false
