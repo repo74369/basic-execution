@@ -1,0 +1,53 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://cmhjmrxkjb00e"]
+
+[ext_resource type="AnimationNodeBlendTree" uid="uid://qcybrjyad538" path="res://framework/animation/base_weapon_animation_blend_tree.tres" id="1_o0sjb"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yk3bn"]
+animation = &"unequip"
+play_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p4nxn"]
+animation = &"reload"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_23xpt"]
+animation = &"unequip"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_v1brd"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_e6xrw"]
+advance_mode = 2
+advance_expression = "is_reloading()"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hdiu7"]
+advance_mode = 2
+advance_expression = "is_equipping()"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_yathy"]
+advance_mode = 2
+advance_expression = "is_unequipping()"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_k6718"]
+advance_mode = 2
+advance_expression = "is_active()"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hjix5"]
+advance_mode = 2
+advance_expression = "is_active()"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jv1n8"]
+advance_mode = 2
+advance_expression = "is_active()"
+
+[resource]
+states/BlendTree/node = ExtResource("1_o0sjb")
+states/BlendTree/position = Vector2(335.59998, 99.376)
+states/Start/position = Vector2(164, 98.860794)
+states/equip/node = SubResource("AnimationNodeAnimation_yk3bn")
+states/equip/position = Vector2(640.4, 99.26079)
+states/reload/node = SubResource("AnimationNodeAnimation_p4nxn")
+states/reload/position = Vector2(336.07996, -57.200005)
+states/unequip/node = SubResource("AnimationNodeAnimation_23xpt")
+states/unequip/position = Vector2(334.8, 221.20001)
+transitions = ["Start", "BlendTree", SubResource("AnimationNodeStateMachineTransition_v1brd"), "BlendTree", "reload", SubResource("AnimationNodeStateMachineTransition_e6xrw"), "BlendTree", "equip", SubResource("AnimationNodeStateMachineTransition_hdiu7"), "BlendTree", "unequip", SubResource("AnimationNodeStateMachineTransition_yathy"), "reload", "BlendTree", SubResource("AnimationNodeStateMachineTransition_k6718"), "equip", "BlendTree", SubResource("AnimationNodeStateMachineTransition_hjix5"), "unequip", "BlendTree", SubResource("AnimationNodeStateMachineTransition_jv1n8")]
+graph_offset = Vector2(-32, -110)

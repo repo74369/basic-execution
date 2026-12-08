@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cf80dmwcqr2g0"]
+
+[ext_resource type="Script" uid="uid://bnvgbofirccfy" path="res://framework/core/resource_scripts/ammo_type.gd" id="1_8pjkd"]
+[ext_resource type="Script" uid="uid://buyse315hu7ei" path="res://framework/weapon/weapon_data.gd" id="2_sj3lc"]
+
+[sub_resource type="Resource" id="Resource_vyn7e"]
+script = ExtResource("1_8pjkd")
+id = &"light"
+name = "light"
+metadata/_custom_type_script = "uid://bnvgbofirccfy"
+
+[sub_resource type="Curve" id="Curve_p5sov"]
+_limits = [0.0, 100.0, 0.0, 300.0]
+_data = [Vector2(0, 100), 0.0, 0.0, 0, 0, Vector2(207.77028, 50), 0.0, 0.0, 0, 0, Vector2(300, 0.8928604), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[resource]
+script = ExtResource("2_sj3lc")
+weapon_scene_path = "uid://co6tbcgr7cynb"
+pickup_scene_path = "uid://dfx8wos6a57qk"
+weapon_name = "blaster"
+mag_size = 30
+weapon_type = 1
+fire_rate = 30.0
+reload_time = 1.0
+horizontal_bullet_spread = 0.5
+vertical_bullet_spread = 0.6
+weapon_recoil_force = 0.3
+ammo_type = SubResource("Resource_vyn7e")
+damage_curve = SubResource("Curve_p5sov")
+metadata/_custom_type_script = "uid://buyse315hu7ei"

@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://doy4fhxqkulih" path="res://assets/weapons/blaster-d.glb" id="1_8m0e0"]
 [ext_resource type="Script" uid="uid://buyse315hu7ei" path="res://framework/weapon/weapon_data.gd" id="2_aovbc"]
 [ext_resource type="Script" uid="uid://bnvgbofirccfy" path="res://framework/core/resource_scripts/ammo_type.gd" id="2_pcp6f"]
+[ext_resource type="Script" uid="uid://b1vvklb0ia8wm" path="res://framework/weapon/weapon_animation_component.gd" id="4_07s4l"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://cmhjmrxkjb00e" path="res://framework/animation/weapon_animation_tree.tres" id="4_yk3bn"]
 
 [sub_resource type="Resource" id="Resource_vyn7e"]
 script = ExtResource("2_pcp6f")
@@ -112,6 +114,7 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="Animation_07s4l"]
 resource_name = "crouch"
+length = 0.3
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -119,10 +122,10 @@ tracks/0/path = NodePath(".:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -131,38 +134,10 @@ tracks/1/path = NodePath(".:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector3(2.4603626e-09, 0.047298256, 0.8493806)]
-}
-
-[sub_resource type="Animation" id="Animation_aovbc"]
-resource_name = "equip"
-length = 0.24
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("blaster-d:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.23333333),
+"times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0), Vector3(0, -0.19831303, 0.12855864)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("blaster-d:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.23333333),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Vector3(0, 0, 0), Vector3(-0.8905416, 0, 0)]
+"values": [Vector3(0, 0, 0), Vector3(2.4603626e-09, 0.047298256, 0.8493806)]
 }
 
 [sub_resource type="Animation" id="Animation_yk3bn"]
@@ -171,7 +146,7 @@ length = 0.3
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("blaster-d:position")
+tracks/0/path = NodePath(".:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -183,7 +158,7 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("blaster-d:rotation")
+tracks/1/path = NodePath(".:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
@@ -227,7 +202,7 @@ resource_name = "reload"
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("blaster-d:rotation")
+tracks/0/path = NodePath(".:rotation")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -265,6 +240,34 @@ tracks/1/keys = {
 "values": [Vector3(-0.3263464, 1.1300052, 0.15009739), Vector3(-0.42719275, 1.1106926, 0.20251203), Vector3(-0.298427, 1.133439, 0.13683306), Vector3(-0.3263464, 1.1300052, 0.15009739)]
 }
 
+[sub_resource type="Animation" id="Animation_aovbc"]
+resource_name = "equip"
+length = 0.24
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.23333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, -0.19831303, 0.12855864)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.23333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.8905416, 0, 0)]
+}
+
 [sub_resource type="Animation" id="Animation_e6xrw"]
 resource_name = "walk"
 loop_mode = 1
@@ -298,21 +301,21 @@ _data = {
 &"RESET": SubResource("Animation_8m0e0"),
 &"aim": SubResource("Animation_pcp6f"),
 &"crouch": SubResource("Animation_07s4l"),
-&"equip": SubResource("Animation_aovbc"),
 &"fire": SubResource("Animation_yk3bn"),
 &"idle": SubResource("Animation_p4nxn"),
 &"reload": SubResource("Animation_23xpt"),
 &"sprint": SubResource("Animation_v1brd"),
+&"unequip": SubResource("Animation_aovbc"),
 &"walk": SubResource("Animation_e6xrw")
 }
 
-[node name="blaster-d2" unique_id=1894612593 node_paths=PackedStringArray("fire_point", "weapon_animation_player") instance=ExtResource("1_8m0e0")]
+[node name="blaster-d2" unique_id=1894612593 node_paths=PackedStringArray("fire_point", "weapon_animation_component") instance=ExtResource("1_8m0e0")]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999997, 0, 0, 0, 0.99999976, 0, 0, 0)
 weapon_data = SubResource("Resource_hdiu7")
 fire_point = NodePath("Marker3D")
-weapon_animation_player = NodePath("AnimationPlayer")
+weapon_animation_component = NodePath("WeaponAnimationComponent")
 
-[node name="blaster-d" parent="." index="0" unique_id=2061076393]
+[node name="blaster-d" parent="." index="0" unique_id=1324730058]
 transform = Transform3D(0.9999999, 0, 0, 0, 0.9999999, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." index="1" unique_id=1713107264]
@@ -322,3 +325,16 @@ libraries/ = SubResource("AnimationLibrary_pcp6f")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.059806224, -0.44655845)
 
 [node name="AnimationTree" type="AnimationTree" parent="." index="3" unique_id=1918333086]
+tree_root = ExtResource("4_yk3bn")
+advance_expression_base_node = NodePath("../WeaponAnimationComponent")
+anim_player = NodePath("../AnimationPlayer")
+parameters/BlendTree/AddLocAndCrouch/add_amount = 1.0
+parameters/BlendTree/AddAim/add_amount = 1.0
+parameters/BlendTree/FireOneShot/active = false
+parameters/BlendTree/FireOneShot/internal_active = false
+parameters/BlendTree/FireOneShot/request = 0
+
+[node name="WeaponAnimationComponent" type="Node" parent="." index="4" unique_id=1943071679 node_paths=PackedStringArray("anim_tree")]
+script = ExtResource("4_07s4l")
+anim_tree = NodePath("../AnimationTree")
+metadata/_custom_type_script = "uid://b1vvklb0ia8wm"
