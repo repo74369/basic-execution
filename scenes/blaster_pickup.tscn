@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dfx8wos6a57qk"]
+
+[ext_resource type="PackedScene" uid="uid://doy4fhxqkulih" path="res://assets/weapons/blaster-d.glb" id="1_qlykw"]
+[ext_resource type="Script" uid="uid://bwl0uf5tqgg6b" path="res://framework/core/components/interactable_component.gd" id="2_b25hc"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_4nbve"]
+points = PackedVector3Array(0.05437356, 0.14155574, 0.46110475, -0.04645081, -0.16096948, 0.11527619, 0.03995557, -0.16096948, 0.11527619, -0.032049745, 0.098332815, -0.46110475, 0.08319261, -0.060104243, -0.3313852, -0.04645081, 0.15597513, 0.44666138, 0.025554508, 0.19919805, -0.31694183, -0.08968785, 0.15597513, -0.14407267, 0.05437356, -0.060104243, 0.44666138, -0.07861546, -0.037384536, -0.28893706, -0.04645081, -0.060104243, 0.44666138, 0.08319261, 0.15597513, -0.14407267, 0.06877462, -0.14655009, 0.20166562, 0.05437356, 0.06952928, -0.46110475, -0.08968785, -0.04568485, -0.14407267, -0.04645081, 0.026306355, -0.46110475, -0.032049745, 0.19919805, -0.31694183, 0.025554508, 0.18477866, 0.17286915, 0.06877462, -0.074523635, -0.3313852, -0.060868796, -0.16096948, 0.15842578, -0.053481374, -0.06251863, -0.2888994, -0.032049745, 0.18477866, 0.17286915, 0.05437356, 0.15597513, 0.44666138, 0.025554508, 0.011922216, -0.46110475, -0.04645081, 0.08391342, -0.46110475, 0.08319261, -0.060104243, -0.14407267, 0.06877462, -0.16096948, 0.14407267, 0.08, 0.08152011, -0.3191457, -0.08, 0.076651014, -0.29424497, 0.06877462, -0.1321307, 0.23055238, -0.032049745, 0.011922216, -0.46110475, 0.05437356, -0.04568485, 0.46110475)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dmsdt"]
+size = Vector3(0.2175293, 0.4296875, 0.9794922)
+
+[node name="RigidBody3D" type="RigidBody3D" unique_id=2147060939]
+
+[node name="blaster-d2" parent="." unique_id=1061849004 instance=ExtResource("1_qlykw")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=897772377]
+shape = SubResource("ConvexPolygonShape3D_4nbve")
+
+[node name="InteractableComponent" type="Area3D" parent="." unique_id=1447257309]
+monitoring = false
+script = ExtResource("2_b25hc")
+metadata/_custom_type_script = "uid://bwl0uf5tqgg6b"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableComponent" unique_id=219554617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0028076172, 0.025390625, -0.0014648438)
+shape = SubResource("BoxShape3D_dmsdt")

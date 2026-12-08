@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://dgqbiu1g4apia" path="res://framework/player/player_components/camera_effects_component.gd" id="10_86omr"]
 [ext_resource type="Script" uid="uid://doetm16ucoh2s" path="res://framework/player/player_components/movement_states/state_vault_malt_climb.gd" id="10_pxqg2"]
 [ext_resource type="Script" uid="uid://cka63ob31vsmn" path="res://framework/player/player_components/movement_states/state_wall_run.gd" id="11_mwyeb"]
+[ext_resource type="PackedScene" uid="uid://co6tbcgr7cynb" path="res://scenes/blaster_d_2.tscn" id="13_4hnq2"]
 
 [sub_resource type="Resource" id="Resource_dmsdt"]
 script = ExtResource("2_bjjt8")
@@ -97,6 +98,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -0.198)
 [node name="CameraEffectHinge" type="Node3D" parent="PlayerNeck" unique_id=825338450]
 
 [node name="Camera3D" type="Camera3D" parent="PlayerNeck/CameraEffectHinge" unique_id=1492223866]
+
+[node name="WeaponHolder" type="Node3D" parent="PlayerNeck" unique_id=1400964162]
+transform = Transform3D(0.99862117, 0, -0.05249387, 0, 1, 0, 0.05249387, 0, 0.99862117, 0.39165527, -0.33443272, -0.439992)
+
+[node name="blaster-d2" parent="PlayerNeck/WeaponHolder" unique_id=1894612593 instance=ExtResource("13_4hnq2")]
 
 [node name="CameraEffectsComponent" type="Node" parent="." unique_id=650309501 node_paths=PackedStringArray("effects_hinge")]
 script = ExtResource("10_86omr")
