@@ -23,7 +23,8 @@ enum WEAPON_TYPE {PROJECTILE, HITSCAN}
 @export var burst_count:float = 3
 @export var horizontal_bullet_spread:float
 @export var vertical_bullet_spread:float
-@export var weapon_recoil_force:float
+@export var hip_recoil_kick:Vector2
+@export var aim_recoil_kick:Vector2
 @export var ammo_type:AmmoType
 
 @export_category("Damage Info")

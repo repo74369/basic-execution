@@ -17,32 +17,32 @@ extends Node
 @export var ammo_reserve: Dictionary[AmmoType, int] = {}
 
 var active_weapon_slot: WeaponData.WEAPON_SLOT
-var next_and_previous_slots: Dictionary = {
-	WeaponData.WEAPON_SLOT.PRIMARY: {"next": WeaponData.WEAPON_SLOT.SECONDARY, "previous": WeaponData.WEAPON_SLOT.SPECIAL},
-	WeaponData.WEAPON_SLOT.SECONDARY: {"next": WeaponData.WEAPON_SLOT.TERTIARY, "previous": WeaponData.WEAPON_SLOT.PRIMARY},
-	WeaponData.WEAPON_SLOT.TERTIARY: {"next": WeaponData.WEAPON_SLOT.SPECIAL, "previous": WeaponData.WEAPON_SLOT.SECONDARY},
-	WeaponData.WEAPON_SLOT.SPECIAL: {"next": WeaponData.WEAPON_SLOT.PRIMARY, "previous": WeaponData.WEAPON_SLOT.TERTIARY}
-}
 
 const META_KEY = 'weapon_manager'
 var _parent: Node3D
 var _auto_fire_timer: float = 0.0
 var _single_shot_fire_lock: bool = false
+var _equip_request_id: int = 0
+var _target_slot: WeaponData.WEAPON_SLOT
 
 func _ready() -> void:
+	var active_weapon_set = false
 	owner.set_meta(META_KEY, self)
 	# In case the parent is not the owner
 	get_parent().set_meta(META_KEY, self)
 	for weapon_slot in weapon_inventory:
 		if weapon_inventory[weapon_slot]:
-			active_weapon_slot = weapon_slot
-			break
+			if not active_weapon_set:
+				active_weapon_slot = weapon_slot
+				active_weapon_set = true
+			weapon_inventory[weapon_slot].fired.connect(_on_weapon_fired)
 	_parent = get_parent() as Node3D
 	if not player_info:
 		if _parent is FPSPlayer:
 			player_info = (_parent as FPSPlayer).player_info
 		elif owner is FPSPlayer:
 			player_info = (owner as FPSPlayer).player_info
+	_target_slot = active_weapon_slot
 
 func has_weapon(weapon_data: WeaponData):
 	if weapon_inventory.get(weapon_data.weapon_slot).weapon_data == weapon_data:
@@ -69,26 +69,61 @@ func get_active_weapon() -> WeaponBase:
 	return weapon_inventory.get(active_weapon_slot, null)
 	
 
-func _equip_weapon_at_slot(slot: WeaponData.WEAPON_SLOT):
-	if not weapon_inventory[slot]:
+func _cycle_weapon(direction: int) -> void:
+	var slots := weapon_inventory.keys()
+	if slots.is_empty():
 		return
-	if active_weapon_slot == slot:
+
+	var start_slot := _target_slot if weapon_inventory.has(_target_slot) else active_weapon_slot
+	var current_idx := slots.find(start_slot)
+	if current_idx == -1:
+		current_idx = 0
+
+	for i in range(1, slots.size()):
+		var target_idx := posmod(current_idx + i * direction, slots.size())
+		var candidate_slot: WeaponData.WEAPON_SLOT = slots[target_idx]
+		if weapon_inventory[candidate_slot] != null:
+			_equip_weapon_at_slot(candidate_slot)
+			return
+
+func _equip_weapon_at_slot(slot: WeaponData.WEAPON_SLOT) -> void:
+	if not weapon_inventory[slot] or _target_slot == slot:
 		return
-	if weapon_inventory[active_weapon_slot]:
+
+	_equip_request_id += 1
+	var request_id := _equip_request_id
+	_target_slot = slot
+	_single_shot_fire_lock = false
+	if player_info:
+		player_info.is_aiming = false
+
+	var current_weapon := weapon_inventory.get(active_weapon_slot) as WeaponBase
+	if current_weapon:
+		current_weapon.cancel_actions()
 		if use_unequip_animation:
-			weapon_inventory[active_weapon_slot].play_unequip_animation()
-			await weapon_inventory[active_weapon_slot].unequiped
-		weapon_inventory[active_weapon_slot].hide()
+			current_weapon.play_unequip_animation()
+			await current_weapon.unequiped
+			if request_id != _equip_request_id:
+				return # Newer switch requested while unequipping
+		current_weapon.hide()
+
 	active_weapon_slot = slot
-	weapon_inventory[slot].show()
-	weapon_inventory[slot].play_equip_animation()
+	var next_weapon := weapon_inventory[slot]
+	next_weapon.cancel_actions()
+	next_weapon.play_equip_animation()
+	next_weapon.show()
 
-func _equip_next_weapon():
-	_equip_weapon_at_slot(next_and_previous_slots[active_weapon_slot]["next"])
 
-func _equip_previous_weapon():
-	_equip_weapon_at_slot(next_and_previous_slots[active_weapon_slot]["previous"])
+func _equip_next_weapon() -> void:
+	_cycle_weapon(1)
 
+func _equip_previous_weapon() -> void:
+	_cycle_weapon(-1)
+
+func _on_weapon_fired(hip_recoil_kick: Vector2, aim_recoil_kick: Vector2) -> void:
+	if not player_info:
+		return
+	player_info.recoil_weapon.emit(hip_recoil_kick if not player_info.is_aiming else aim_recoil_kick)
 
 func equip_or_swap(weapon_data: WeaponData):
 	# Instantiate new weapon
@@ -105,6 +140,7 @@ func equip_or_swap(weapon_data: WeaponData):
 		weapon_inventory[weapon_data.weapon_slot] = weapon
 	if not weapon_inventory[active_weapon_slot]:
 		_equip_weapon_at_slot(weapon_data.weapon_slot)
+	weapon.fired.connect(_on_weapon_fired)
 
 func throw_weapon(slot: WeaponData.WEAPON_SLOT):
 	var weapon = weapon_inventory[slot]
@@ -143,6 +179,7 @@ func _sync_weapon_animation(weapon: WeaponBase) -> void:
 	var anim := weapon.weapon_animation_component
 	anim.set_crouching(player_info.is_crouching)
 	anim.set_aiming(player_info.is_aiming)
+	anim.set_sliding(player_info.is_sliding)
 	anim.set_locomotion_state(_resolve_locomotion_state())
 
 func _resolve_locomotion_state() -> WeaponAnimationComponent.LocomotionState:
@@ -153,13 +190,30 @@ func _resolve_locomotion_state() -> WeaponAnimationComponent.LocomotionState:
 	return WeaponAnimationComponent.LocomotionState.WALK
 
 func _physics_process(delta: float) -> void:
+	if player_info:
+		if player_info.next_weapon_pressed:
+			_equip_next_weapon()
+		if player_info.previous_weapon_pressed:
+			_equip_previous_weapon()
+
 	var active_weapon: WeaponBase = get_active_weapon()
 	_sync_weapon_animation(active_weapon)
 	if not active_weapon:
+		if player_info:
+			player_info.is_reloading = false
 		return
 
-	# Full Auto fire logic in _physics_process
-	if Input.is_action_pressed("fire") and \
+	if not player_info:
+		return
+
+	player_info.is_reloading = active_weapon.is_reload_active
+	if player_info.reload_pressed and active_weapon.can_reload():
+		player_info.is_reloading = true
+		player_info.is_aiming = false
+		active_weapon.reload()
+
+	# Full Auto fire logic
+	if player_info.fire_held and \
 		active_weapon.weapon_data.fire_type == WeaponData.FIRE_TYPE.FULL_AUTO:
 		if _auto_fire_timer >= 1.0 / active_weapon.weapon_data.fire_rate:
 			_auto_fire_timer = 0.0
@@ -169,19 +223,21 @@ func _physics_process(delta: float) -> void:
 	if _auto_fire_timer > 1.0 / active_weapon.weapon_data.fire_rate:
 		_auto_fire_timer = 1.0 / active_weapon.weapon_data.fire_rate
 
-func _input(event: InputEvent) -> void:
-	# Tap fire logic in _input
-	if event.is_action_pressed("fire") and \
-		weapon_inventory[active_weapon_slot]:
-		match weapon_inventory[active_weapon_slot].weapon_data.fire_type:
-			WeaponData.FIRE_TYPE.SEMI_AUTO:
+	# Tap fire logic
+	if player_info.fire_pressed:
+		_handle_tap_fire(active_weapon)
+
+
+func _handle_tap_fire(active_weapon: WeaponBase) -> void:
+	match active_weapon.weapon_data.fire_type:
+		WeaponData.FIRE_TYPE.SEMI_AUTO:
+			_fire()
+		WeaponData.FIRE_TYPE.BURST_FIRE:
+			for burst_i in range(active_weapon.weapon_data.burst_count):
 				_fire()
-			WeaponData.FIRE_TYPE.BURST_FIRE:
-				for burst_i in range(weapon_inventory[active_weapon_slot].weapon_data.burst_count):
-					_fire()
-			WeaponData.FIRE_TYPE.SINGLE_SHOT:
-				if not _single_shot_fire_lock:
-					_fire()
-					_single_shot_fire_lock = true
-					await weapon_inventory[active_weapon_slot].fired
-					_single_shot_fire_lock = false
+		WeaponData.FIRE_TYPE.SINGLE_SHOT:
+			if not _single_shot_fire_lock:
+				_fire()
+				_single_shot_fire_lock = true
+				await active_weapon.fire_finished
+				_single_shot_fire_lock = false

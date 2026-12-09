@@ -12,7 +12,7 @@ extends Resource
 @export var acceleration: float = 30.0
 @export var jump_speed: float = 5.0
 
-signal recoil_weapon(h_intensity: float, v_intensity: float)
+signal recoil_weapon(weapon_kick:Vector2)
 signal taking_damage(damage: float, multiplier: float, hit_direction: Vector3)
 signal wall_jumped(side: float)
 
@@ -21,11 +21,23 @@ var health: float
 var stamina: float
 
 # Input Variables
-var is_sprinting: bool
-var is_crouching: bool
 var input_dir: Vector2
 var jump_pressed: bool
+var jump_held: bool
 var jump_released: bool
+var crouch_pressed: bool
+var crouch_held: bool
+var sprint_pressed: bool
+var sprint_held: bool
+var aim_pressed: bool
+var aim_held: bool
+var fire_pressed: bool
+var fire_held: bool
+var reload_pressed: bool
+var next_weapon_pressed: bool
+var previous_weapon_pressed: bool
+var prev_weapon_pressed: bool
+var interaction_pressed: bool
 
 # Physics Variables
 var current_speed: float
@@ -42,6 +54,8 @@ var jump_count: int
 var last_wall_run_normal: Vector3
 
 # Player Action Variables
+var is_sprinting: bool
+var is_crouching: bool
 var is_firing: bool
 var is_reloading: bool
 var is_aiming: bool

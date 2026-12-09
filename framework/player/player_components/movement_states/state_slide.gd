@@ -19,7 +19,7 @@ extends MovementState
 @export var floor_detector:RayCast3D
 
 func _can_enter(_player_info: PlayerInfo) -> bool:
-	var wants_crouch = _player_info.is_crouching or Input.is_action_just_pressed("crouch")
+	var wants_crouch = _player_info.is_crouching or _player_info.crouch_pressed
 	return _player_info.is_on_floor and _player_info.is_sprinting and wants_crouch
 
 func _can_exit(_player_info: PlayerInfo) -> bool:

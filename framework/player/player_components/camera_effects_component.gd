@@ -250,15 +250,15 @@ func _on_land(velocity_y: float) -> void:
 	translation_spring.current += trans_kick
 	rotation_spring.current += rot_kick
 
-func _add_weapon_kick(h_intensity: float, v_intensity: float) -> void:
+func _add_weapon_kick(weapon_kick:Vector2) -> void:
 	# Add recoil directly to the rotation spring displacement for an instant kick
 	# Pitch kick up (negative X), random yaw kick left/right (Y)
-	var kick_pitch = deg_to_rad(-v_intensity * 1.5)
-	var kick_yaw = deg_to_rad(randf_range(-h_intensity, h_intensity) * 1.5)
+	var kick_pitch = deg_to_rad(-weapon_kick.y * 1.5)
+	var kick_yaw = deg_to_rad(randf_range(-weapon_kick.x, weapon_kick.x) * 1.5)
 	rotation_spring.current += Vector3(kick_pitch, kick_yaw, 0.0)
 	
 	# Add a tiny backward translation recoil kick directly to translation spring displacement (Z)
-	translation_spring.current += Vector3(0.0, 0.0, 0.03 * (v_intensity + h_intensity))
+	translation_spring.current += Vector3(0.0, 0.0, 0.03 * (weapon_kick.x + weapon_kick.y))
 
 func _on_wall_jumped(side: float) -> void:
 	# 1. Apply a violent roll kick in the opposite direction of the wall (in radians)

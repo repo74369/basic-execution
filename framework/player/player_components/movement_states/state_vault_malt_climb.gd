@@ -53,7 +53,7 @@ func _can_enter(_player_info: PlayerInfo) -> bool:
 	DebugConsole.watch("Vault Query Result", _vault_query_result)
 	DebugConsole.watch("Ledge Query Result", _climb_query_result)
 	_current_action = _check_which_action_can_be_performed(_vault_query_result, _climb_query_result)
-	return _current_action != ParkourAction.NONE and Input.is_action_just_pressed("jump")
+	return _current_action != ParkourAction.NONE and _player_info.jump_pressed
 
 func _can_exit(_player_info: PlayerInfo) -> bool:
 	return !_is_executing

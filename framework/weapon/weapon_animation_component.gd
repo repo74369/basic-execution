@@ -19,6 +19,7 @@ signal reload_finished
 @export var weapon_anim_state: WeaponAnimationState = WeaponAnimationState.ACTIVE
 @export var is_crouching: bool = false
 @export var is_aiming: bool = false
+@export var _is_sliding: bool = false
 @export var request_fire: bool = false:
 	set(value):
 		request_fire = value
@@ -51,7 +52,12 @@ func _on_animation_finished(anim_name: String) -> void:
 			weapon_anim_state = WeaponAnimationState.ACTIVE
 			equip_finished.emit()
 		"unequip":
-			unequip_finished.emit()
+			if weapon_anim_state == WeaponAnimationState.EQUIPPING:
+				weapon_anim_state = WeaponAnimationState.ACTIVE
+				equip_finished.emit()
+			else:
+				weapon_anim_state = WeaponAnimationState.ACTIVE
+				unequip_finished.emit()
 		"reload":
 			weapon_anim_state = WeaponAnimationState.ACTIVE
 			reload_finished.emit()
@@ -65,17 +71,28 @@ func set_aiming(aiming: bool) -> void:
 func set_locomotion_state(_state: LocomotionState) -> void:
 	locomotion_state = _state
 
+func set_sliding(state: bool) -> void:
+	_is_sliding = state
+
 func play_reload() -> void:
 	weapon_anim_state = WeaponAnimationState.RELOADING
 
 func play_equip() -> void:
 	weapon_anim_state = WeaponAnimationState.EQUIPPING
+	anim_tree.advance(0.0)
 
 func play_unequip() -> void:
 	weapon_anim_state = WeaponAnimationState.UNEQUIPPING
 
 func play_fire() -> void:
 	anim_tree.set(_fire_request_path, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+func reset_state() -> void:
+	weapon_anim_state = WeaponAnimationState.ACTIVE
+	anim_tree.set(_fire_request_path, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+	var playback := anim_tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if playback:
+		playback.start(blend_tree_state_name)
 
 func is_idle() -> bool: return locomotion_state == LocomotionState.IDLE
 func is_walking() -> bool: return locomotion_state == LocomotionState.WALK
@@ -84,3 +101,4 @@ func is_active() -> bool: return weapon_anim_state == WeaponAnimationState.ACTIV
 func is_equipping() -> bool: return weapon_anim_state == WeaponAnimationState.EQUIPPING
 func is_unequipping() -> bool: return weapon_anim_state == WeaponAnimationState.UNEQUIPPING
 func is_reloading() -> bool: return weapon_anim_state == WeaponAnimationState.RELOADING
+func is_sliding() -> bool: return _is_sliding

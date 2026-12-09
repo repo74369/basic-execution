@@ -1,0 +1,302 @@
+[gd_scene format=3 uid="uid://c5xisr6pvndyk"]
+
+[ext_resource type="PackedScene" uid="uid://bsvvmib4jjifw" path="res://assets/weapons/blaster-g.glb" id="1_7af08"]
+[ext_resource type="Script" uid="uid://f8q32ulo3dba" path="res://framework/weapon/weapon_base.gd" id="2_wjyjt"]
+[ext_resource type="Script" uid="uid://b1vvklb0ia8wm" path="res://framework/weapon/weapon_animation_component.gd" id="3_1822g"]
+[ext_resource type="Script" uid="uid://bnvgbofirccfy" path="res://framework/core/resource_scripts/ammo_type.gd" id="3_gyjhx"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://cmhjmrxkjb00e" path="res://framework/animation/weapon_animation_tree.tres" id="3_wjyjt"]
+[ext_resource type="Script" uid="uid://buyse315hu7ei" path="res://framework/weapon/weapon_data.gd" id="4_uldpb"]
+
+[sub_resource type="Resource" id="Resource_bx1bx"]
+script = ExtResource("3_gyjhx")
+id = &"9mm"
+name = "9mm"
+metadata/_custom_type_script = "uid://bnvgbofirccfy"
+
+[sub_resource type="Curve" id="Curve_jqlq4"]
+_limits = [0.0, 30.0, 0.0, 300.0]
+_data = [Vector2(1.0135136, 30), 0.0, 0.0, 0, 0, Vector2(188.51353, 19.017857), 0.0, 0.0, 0, 0, Vector2(236.14867, 9.375), 0.0, 0.0, 0, 0, Vector2(300, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Resource" id="Resource_0l4wu"]
+script = ExtResource("4_uldpb")
+weapon_scene_path = "uid://c5xisr6pvndyk"
+weapon_name = "blaster2"
+weapon_slot = 1
+fire_type = 1
+mag_size = 30
+weapon_type = 1
+fire_rate = 30.0
+reload_time = 1.0
+hip_recoil_kick = Vector2(0.2, 0.2)
+aim_recoil_kick = Vector2(0.1, 0.1)
+ammo_type = SubResource("Resource_bx1bx")
+max_range = 300.0
+damage_curve = SubResource("Curve_jqlq4")
+metadata/_custom_type_script = "uid://buyse315hu7ei"
+
+[sub_resource type="Animation" id="Animation_gyjhx"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_uldpb"]
+resource_name = "aim"
+
+[sub_resource type="Animation" id="Animation_pfsbj"]
+resource_name = "crouch"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, -0.052415743)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.28743517, 0.6872914)]
+}
+
+[sub_resource type="Animation" id="Animation_kew7i"]
+resource_name = "fire"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0.043904394), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.18957166, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_nh7w2"]
+resource_name = "idle"
+length = 4.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.6, 4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.023118883, 0), Vector3(0, -0.018057957, 0), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.2, 2.6, 4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.024747418, 0, 0), Vector3(-0.0076190485, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_v4v1t"]
+resource_name = "reload"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.7, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.7, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-1.0451516, 0, 0), Vector3(2.0689082, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_w54pc"]
+resource_name = "sprint"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.67, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.08977471, -0.004972146, -0.0912583), Vector3(-0.03973263, 0.031118076, -0.05465121), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.34, 0.67, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.27544218, 0.84962016, -0.30001998), Vector3(-0.52713776, 0.9392236, -0.33531854), Vector3(-0.15916696, 0.81331843, -0.2921793), Vector3(-0.27544218, 0.84962016, -0.30001998)]
+}
+
+[sub_resource type="Animation" id="Animation_nwleg"]
+resource_name = "unequip"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, -0.4076711, 0.07494059)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.6421504, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_y5adg"]
+resource_name = "walk"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.46666667, 0.96666664, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.08102393, 0.05141604, 0), Vector3(0, 0, 0), Vector3(0.043037415, 0.03982997, 0), Vector3(0, 0, 0), Vector3(-0.08102393, 0.05141604, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.46666667, 0.96666664, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_obqop"]
+_data = {
+&"RESET": SubResource("Animation_gyjhx"),
+&"aim": SubResource("Animation_uldpb"),
+&"crouch": SubResource("Animation_pfsbj"),
+&"fire": SubResource("Animation_kew7i"),
+&"idle": SubResource("Animation_nh7w2"),
+&"reload": SubResource("Animation_v4v1t"),
+&"sprint": SubResource("Animation_w54pc"),
+&"unequip": SubResource("Animation_nwleg"),
+&"walk": SubResource("Animation_y5adg")
+}
+
+[node name="blaster-g2" unique_id=291022128 node_paths=PackedStringArray("fire_point", "weapon_animation_component") instance=ExtResource("1_7af08")]
+script = ExtResource("2_wjyjt")
+weapon_data = SubResource("Resource_0l4wu")
+fire_point = NodePath("Marker3D")
+weapon_animation_component = NodePath("WeaponAnimationComponent")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="1" unique_id=567119369]
+libraries/ = SubResource("AnimationLibrary_obqop")
+
+[node name="AnimationTree" type="AnimationTree" parent="." index="2" unique_id=438225973]
+tree_root = ExtResource("3_wjyjt")
+advance_expression_base_node = NodePath("../WeaponAnimationComponent")
+anim_player = NodePath("../AnimationPlayer")
+parameters/BlendTree/AddLocAndCrouch/add_amount = 1.0
+parameters/BlendTree/AddAim/add_amount = 1.0
+parameters/BlendTree/FireOneShot/active = false
+parameters/BlendTree/FireOneShot/internal_active = false
+parameters/BlendTree/FireOneShot/request = 0
+
+[node name="Marker3D" type="Marker3D" parent="." index="3" unique_id=1330532493]
+
+[node name="WeaponAnimationComponent" type="Node" parent="." index="4" unique_id=1550633317 node_paths=PackedStringArray("anim_tree")]
+script = ExtResource("3_1822g")
+anim_tree = NodePath("../AnimationTree")
+metadata/_custom_type_script = "uid://b1vvklb0ia8wm"

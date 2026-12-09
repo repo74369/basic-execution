@@ -9,7 +9,8 @@ class_name WeaponBase
 
 @export var weapon_animation_component: WeaponAnimationComponent
 
-signal fired(recoil_force: float)
+signal fired(hip_recoil_kick: Vector2, aim_recoil_kick: Vector2)
+signal fire_finished
 signal reloaded
 signal ammo_changed(current_mag: int, mag_size: int)
 signal dry_fired
@@ -192,9 +193,10 @@ func fire(aim_origin: Vector3,
 		_projectile_fire(aim_origin, aim_direction, exclude_rids, hit_mask)
 	current_mag -= 1
 	ammo_changed.emit(current_mag, weapon_data.mag_size)
+	fired.emit(weapon_data.hip_recoil_kick, weapon_data.aim_recoil_kick)
 	weapon_animation_component.play_fire()
 	await weapon_animation_component.fire_finished
-	fired.emit(weapon_data.weapon_recoil_force)
+	fire_finished.emit()
 
 func reload() -> void:
 	if not can_reload():
@@ -206,3 +208,8 @@ func reload() -> void:
 	ammo_changed.emit(current_mag, weapon_data.mag_size)
 	is_reload_active = false
 	reloaded.emit()
+
+func cancel_actions() -> void:
+	is_reload_active = false
+	if weapon_animation_component:
+		weapon_animation_component.reset_state()

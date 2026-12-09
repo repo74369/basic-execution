@@ -14,6 +14,9 @@
 [ext_resource type="Script" uid="uid://doetm16ucoh2s" path="res://framework/player/player_components/movement_states/state_vault_malt_climb.gd" id="10_pxqg2"]
 [ext_resource type="Script" uid="uid://cka63ob31vsmn" path="res://framework/player/player_components/movement_states/state_wall_run.gd" id="11_mwyeb"]
 [ext_resource type="PackedScene" uid="uid://co6tbcgr7cynb" path="res://scenes/blaster_d_2.tscn" id="13_4hnq2"]
+[ext_resource type="PackedScene" uid="uid://c5xisr6pvndyk" path="res://scenes/blaster_g_2.tscn" id="14_i4p60"]
+[ext_resource type="Script" uid="uid://dr5sctu7js6yp" path="res://framework/player/player_components/weapon_manager.gd" id="15_aw6xt"]
+[ext_resource type="Script" path="res://framework/player/player_components/player_input_component.gd" id="16_input"]
 
 [sub_resource type="Resource" id="Resource_dmsdt"]
 script = ExtResource("2_bjjt8")
@@ -42,6 +45,9 @@ shape = SubResource("CapsuleShape3D_dmsdt")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("CapsuleShape3D_fssru")
 disabled = true
+
+[node name="PlayerInputComponent" type="Node" parent="." unique_id=1948201371]
+script = ExtResource("16_input")
 
 [node name="MovementController" type="Node" parent="." unique_id=799327635]
 script = ExtResource("2_p1q0c")
@@ -104,7 +110,22 @@ transform = Transform3D(0.99862117, 0, -0.05249387, 0, 1, 0, 0.05249387, 0, 0.99
 
 [node name="blaster-d2" parent="PlayerNeck/WeaponHolder" unique_id=1894612593 instance=ExtResource("13_4hnq2")]
 
+[node name="blaster-g2" parent="PlayerNeck/WeaponHolder" unique_id=291022128 instance=ExtResource("14_i4p60")]
+visible = false
+
 [node name="CameraEffectsComponent" type="Node" parent="." unique_id=650309501 node_paths=PackedStringArray("effects_hinge")]
 script = ExtResource("10_86omr")
 effects_hinge = NodePath("../PlayerNeck/CameraEffectHinge")
 metadata/_custom_type_script = "uid://dgqbiu1g4apia"
+
+[node name="WeaponManager" type="Node" parent="." unique_id=222026333 node_paths=PackedStringArray("weapon_holder", "player_camera", "weapon_inventory")]
+script = ExtResource("15_aw6xt")
+weapon_holder = NodePath("../PlayerNeck/WeaponHolder")
+player_camera = NodePath("../PlayerNeck/CameraEffectHinge/Camera3D")
+weapon_inventory = {
+0: NodePath("../PlayerNeck/WeaponHolder/blaster-d2"),
+1: NodePath("../PlayerNeck/WeaponHolder/blaster-g2"),
+2: null,
+3: null
+}
+metadata/_custom_type_script = "uid://dr5sctu7js6yp"

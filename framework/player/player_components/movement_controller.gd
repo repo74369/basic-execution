@@ -4,9 +4,6 @@ extends HStateMachine
 var player_character: FPSPlayer
 var player_info: PlayerInfo
 
-var _is_crouching: bool = false
-var _is_sprinting: bool = false
-
 
 func _ready() -> void:
 	var parent = get_parent() as FPSPlayer
@@ -63,31 +60,11 @@ func _process(delta: float) -> void:
 	player_character.update_camera_step_smoothing(delta)
 
 # ---------------------------------------------------------------------------
-# Input + physics context — resolved once per frame, written into player_info
+# Physics context — resolved once per frame, written into player_info
+# (Input context is written by PlayerInputComponent before this runs)
 # ---------------------------------------------------------------------------
 
 func _update_player_context() -> void:
-	# Crouch
-	if Settings.setting_data.toggle_crouch:
-		if Input.is_action_just_pressed("crouch"):
-			_is_crouching = not _is_crouching
-	else:
-		_is_crouching = Input.is_action_pressed("crouch")
-	player_info.is_crouching = _is_crouching
-
-	# Sprint
-	if Settings.setting_data.toggle_sprint:
-		if Input.is_action_just_pressed("sprint"):
-			_is_sprinting = not _is_sprinting
-	else:
-		_is_sprinting = Input.is_action_pressed("sprint")
-	player_info.is_sprinting = _is_sprinting
-
-	# Movement & jump
-	player_info.input_dir = Input.get_vector("move_left", "move_right", "move_down", "move_up").normalized()
-	player_info.jump_pressed = Input.is_action_just_pressed("jump")
-	player_info.jump_released = Input.is_action_just_released("jump")
-
 	# Physics
 	player_info.is_on_floor = player_character.is_on_floor()
 	player_info.is_on_ceiling = player_character.is_on_ceiling()

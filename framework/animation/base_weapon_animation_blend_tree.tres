@@ -59,12 +59,12 @@ advance_mode = 2
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_m45yf"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "is_crouching and not is_aiming"
+advance_expression = "is_crouching or is_sliding() and not is_aiming"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_3r4au"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "not is_crouching or is_aiming"
+advance_expression = "not is_crouching and not is_sliding() or is_aiming"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_iv1bn"]
 xfade_time = 0.2
@@ -74,7 +74,7 @@ advance_mode = 2
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pmt3e"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "is_crouching and not is_aiming"
+advance_expression = "is_crouching or is_sliding() and not is_aiming"
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_ftv6m"]
 states/RESET/node = SubResource("AnimationNodeAnimation_tv1i6")
@@ -84,7 +84,7 @@ states/crouch/position = Vector2(474.80002, 21.6)
 states/uncrouch/node = SubResource("AnimationNodeAnimation_sdepp")
 states/uncrouch/position = Vector2(467.6, 178.40001)
 transitions = ["Start", "RESET", SubResource("AnimationNodeStateMachineTransition_gksc7"), "RESET", "crouch", SubResource("AnimationNodeStateMachineTransition_m45yf"), "crouch", "uncrouch", SubResource("AnimationNodeStateMachineTransition_3r4au"), "uncrouch", "RESET", SubResource("AnimationNodeStateMachineTransition_iv1bn"), "uncrouch", "crouch", SubResource("AnimationNodeStateMachineTransition_pmt3e")]
-graph_offset = Vector2(-2, -57)
+graph_offset = Vector2(-21, 11)
 
 [sub_resource type="AnimationNodeAdd2" id="AnimationNodeAdd2_n15ri"]
 
@@ -109,17 +109,17 @@ advance_mode = 2
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_e63vw"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "is_walking()"
+advance_expression = "is_walking() and not is_sliding()"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pxtbb"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "is_sprinting()"
+advance_expression = "is_sprinting() and not is_sliding()"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_l6kpc"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "is_sprinting()"
+advance_expression = "is_sprinting() and not is_sliding()"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_yxhkv"]
 xfade_time = 0.2
@@ -144,10 +144,10 @@ states/sprint/position = Vector2(418, 150.4)
 states/walk/node = SubResource("AnimationNodeAnimation_p2d3y")
 states/walk/position = Vector2(434, 32.8)
 transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_hriin"), "idle", "walk", SubResource("AnimationNodeStateMachineTransition_e63vw"), "idle", "sprint", SubResource("AnimationNodeStateMachineTransition_pxtbb"), "walk", "sprint", SubResource("AnimationNodeStateMachineTransition_l6kpc"), "sprint", "walk", SubResource("AnimationNodeStateMachineTransition_yxhkv"), "walk", "idle", SubResource("AnimationNodeStateMachineTransition_hribf"), "sprint", "idle", SubResource("AnimationNodeStateMachineTransition_qq0v2")]
-graph_offset = Vector2(37, -86)
+graph_offset = Vector2(20, -34)
 
 [resource]
-graph_offset = Vector2(151.73589, 1.8888184)
+graph_offset = Vector2(383.13, 211.63098)
 nodes/output/position = Vector2(2128, 480)
 nodes/Locomotion/node = SubResource("AnimationNodeStateMachine_52ssx")
 nodes/Locomotion/position = Vector2(272, 352)

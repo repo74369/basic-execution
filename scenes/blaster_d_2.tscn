@@ -28,7 +28,8 @@ fire_rate = 30.0
 reload_time = 1.0
 horizontal_bullet_spread = 0.5
 vertical_bullet_spread = 0.6
-weapon_recoil_force = 0.3
+hip_recoil_kick = Vector2(0.4, 0.4)
+aim_recoil_kick = Vector2(0.2, 0.2)
 ammo_type = SubResource("Resource_vyn7e")
 damage_curve = SubResource("Curve_p5sov")
 metadata/_custom_type_script = "uid://buyse315hu7ei"
@@ -315,7 +316,7 @@ weapon_data = SubResource("Resource_hdiu7")
 fire_point = NodePath("Marker3D")
 weapon_animation_component = NodePath("WeaponAnimationComponent")
 
-[node name="blaster-d" parent="." index="0" unique_id=1324730058]
+[node name="blaster-d" parent="." index="0" unique_id=827049292]
 transform = Transform3D(0.9999999, 0, 0, 0, 0.9999999, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." index="1" unique_id=1713107264]
