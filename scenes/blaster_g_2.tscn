@@ -3,15 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://bsvvmib4jjifw" path="res://assets/weapons/blaster-g.glb" id="1_7af08"]
 [ext_resource type="Script" uid="uid://f8q32ulo3dba" path="res://framework/weapon/weapon_base.gd" id="2_wjyjt"]
 [ext_resource type="Script" uid="uid://b1vvklb0ia8wm" path="res://framework/weapon/weapon_animation_component.gd" id="3_1822g"]
-[ext_resource type="Script" uid="uid://bnvgbofirccfy" path="res://framework/core/resource_scripts/ammo_type.gd" id="3_gyjhx"]
+[ext_resource type="Resource" uid="uid://dwtbfpvw8vd06" path="res://test/resources/9mm_ammo.tres" id="3_uldpb"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://cmhjmrxkjb00e" path="res://framework/animation/weapon_animation_tree.tres" id="3_wjyjt"]
 [ext_resource type="Script" uid="uid://buyse315hu7ei" path="res://framework/weapon/weapon_data.gd" id="4_uldpb"]
-
-[sub_resource type="Resource" id="Resource_bx1bx"]
-script = ExtResource("3_gyjhx")
-id = &"9mm"
-name = "9mm"
-metadata/_custom_type_script = "uid://bnvgbofirccfy"
+[ext_resource type="Texture2D" uid="uid://d3rkbmxg4gmmi" path="res://assets/weapons/icons/blaster-g.png" id="5_uldpb"]
 
 [sub_resource type="Curve" id="Curve_jqlq4"]
 _limits = [0.0, 30.0, 0.0, 300.0]
@@ -30,7 +25,8 @@ fire_rate = 30.0
 reload_time = 1.0
 hip_recoil_kick = Vector2(0.2, 0.2)
 aim_recoil_kick = Vector2(0.1, 0.1)
-ammo_type = SubResource("Resource_bx1bx")
+ammo_type = ExtResource("3_uldpb")
+ui_icon = ExtResource("5_uldpb")
 max_range = 300.0
 damage_curve = SubResource("Curve_jqlq4")
 metadata/_custom_type_script = "uid://buyse315hu7ei"
@@ -293,6 +289,7 @@ parameters/BlendTree/AddAim/add_amount = 1.0
 parameters/BlendTree/FireOneShot/active = false
 parameters/BlendTree/FireOneShot/internal_active = false
 parameters/BlendTree/FireOneShot/request = 0
+parameters/BlendTree/FireOneShot/observer = null
 
 [node name="Marker3D" type="Marker3D" parent="." index="3" unique_id=1330532493]
 

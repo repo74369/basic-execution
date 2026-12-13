@@ -2,15 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://doy4fhxqkulih" path="res://assets/weapons/blaster-d.glb" id="1_8m0e0"]
 [ext_resource type="Script" uid="uid://buyse315hu7ei" path="res://framework/weapon/weapon_data.gd" id="2_aovbc"]
-[ext_resource type="Script" uid="uid://bnvgbofirccfy" path="res://framework/core/resource_scripts/ammo_type.gd" id="2_pcp6f"]
+[ext_resource type="Resource" uid="uid://b3d0a74cjykcn" path="res://test/resources/light_ammo.tres" id="2_p4nxn"]
 [ext_resource type="Script" uid="uid://b1vvklb0ia8wm" path="res://framework/weapon/weapon_animation_component.gd" id="4_07s4l"]
+[ext_resource type="Texture2D" uid="uid://bvi2v4rxoh5v4" path="res://assets/weapons/icons/blaster-d.png" id="4_p4nxn"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://cmhjmrxkjb00e" path="res://framework/animation/weapon_animation_tree.tres" id="4_yk3bn"]
-
-[sub_resource type="Resource" id="Resource_vyn7e"]
-script = ExtResource("2_pcp6f")
-id = &"light"
-name = "light"
-metadata/_custom_type_script = "uid://bnvgbofirccfy"
 
 [sub_resource type="Curve" id="Curve_p5sov"]
 _limits = [0.0, 100.0, 0.0, 300.0]
@@ -30,7 +25,8 @@ horizontal_bullet_spread = 0.5
 vertical_bullet_spread = 0.6
 hip_recoil_kick = Vector2(0.4, 0.4)
 aim_recoil_kick = Vector2(0.2, 0.2)
-ammo_type = SubResource("Resource_vyn7e")
+ammo_type = ExtResource("2_p4nxn")
+ui_icon = ExtResource("4_p4nxn")
 damage_curve = SubResource("Curve_p5sov")
 metadata/_custom_type_script = "uid://buyse315hu7ei"
 
@@ -316,7 +312,7 @@ weapon_data = SubResource("Resource_hdiu7")
 fire_point = NodePath("Marker3D")
 weapon_animation_component = NodePath("WeaponAnimationComponent")
 
-[node name="blaster-d" parent="." index="0" unique_id=827049292]
+[node name="blaster-d" parent="." index="0" unique_id=1726587891]
 transform = Transform3D(0.9999999, 0, 0, 0, 0.9999999, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." index="1" unique_id=1713107264]
@@ -334,6 +330,7 @@ parameters/BlendTree/AddAim/add_amount = 1.0
 parameters/BlendTree/FireOneShot/active = false
 parameters/BlendTree/FireOneShot/internal_active = false
 parameters/BlendTree/FireOneShot/request = 0
+parameters/BlendTree/FireOneShot/observer = null
 
 [node name="WeaponAnimationComponent" type="Node" parent="." index="4" unique_id=1943071679 node_paths=PackedStringArray("anim_tree")]
 script = ExtResource("4_07s4l")

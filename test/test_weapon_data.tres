@@ -25,7 +25,6 @@ fire_rate = 30.0
 reload_time = 1.0
 horizontal_bullet_spread = 0.5
 vertical_bullet_spread = 0.6
-weapon_recoil_force = 0.3
 ammo_type = SubResource("Resource_vyn7e")
 damage_curve = SubResource("Curve_p5sov")
 metadata/_custom_type_script = "uid://buyse315hu7ei"

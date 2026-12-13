@@ -14,9 +14,20 @@ extends Node
 	WeaponData.WEAPON_SLOT.TERTIARY: null,
 	WeaponData.WEAPON_SLOT.SPECIAL: null
 }
-@export var ammo_reserve: Dictionary[AmmoType, int] = {}
 
-var active_weapon_slot: WeaponData.WEAPON_SLOT
+
+var active_weapon_slot: WeaponData.WEAPON_SLOT:
+	set(value):
+		active_weapon_slot = value
+		var active_weapon := get_active_weapon()
+		if player_info:
+			player_info.current_weapon = active_weapon
+			player_info.weapon_changed.emit(active_weapon)
+			if active_weapon and active_weapon.weapon_data:
+				player_info.ammo_changed.emit(
+					active_weapon.current_mag,
+					player_info.ammo_reserve.get(active_weapon.weapon_data.ammo_type, 0)
+				)
 
 const META_KEY = 'weapon_manager'
 var _parent: Node3D
@@ -30,18 +41,18 @@ func _ready() -> void:
 	owner.set_meta(META_KEY, self)
 	# In case the parent is not the owner
 	get_parent().set_meta(META_KEY, self)
-	for weapon_slot in weapon_inventory:
-		if weapon_inventory[weapon_slot]:
-			if not active_weapon_set:
-				active_weapon_slot = weapon_slot
-				active_weapon_set = true
-			weapon_inventory[weapon_slot].fired.connect(_on_weapon_fired)
 	_parent = get_parent() as Node3D
 	if not player_info:
 		if _parent is FPSPlayer:
 			player_info = (_parent as FPSPlayer).player_info
 		elif owner is FPSPlayer:
 			player_info = (owner as FPSPlayer).player_info
+	for weapon_slot in weapon_inventory:
+		if weapon_inventory[weapon_slot]:
+			if not active_weapon_set:
+				active_weapon_slot = weapon_slot
+				active_weapon_set = true
+			weapon_inventory[weapon_slot].fired.connect(_on_weapon_fired)
 	_target_slot = active_weapon_slot
 
 func has_weapon(weapon_data: WeaponData):
@@ -49,21 +60,24 @@ func has_weapon(weapon_data: WeaponData):
 		return true
 	return false
 
-func needs_ammo(weapon_data: WeaponData):
-	if ammo_reserve.get(weapon_data) < weapon_data.ammo_type.max_reserve:
-		return true
-	return false
+func needs_ammo(weapon_data: WeaponData) -> bool:
+	if not player_info or not weapon_data or not weapon_data.ammo_type:
+		return false
+	return player_info.ammo_reserve.get(weapon_data.ammo_type, 0) < weapon_data.ammo_type.max_reserve
 
-func add_ammo(weapon_data: WeaponData, ammo_refill_count: int):
-	var current_ammo = ammo_reserve.get(weapon_data)
-	if current_ammo:
-		# Always check if needs ammo, else ammo_to_add can end up negative
-		var ammo_to_add = weapon_data.ammo_type.max_reserve - current_ammo if needs_ammo(weapon_data) else 0
-		ammo_reserve.set(weapon_data, clampi(current_ammo + ammo_to_add, 0, weapon_data.ammo_type.max_reserve))
-		return ammo_to_add
-	else:
-		ammo_reserve.set(weapon_data, clampi(ammo_refill_count, 0, weapon_data.ammo_type.max_reserve))
-		return ammo_refill_count if ammo_refill_count < weapon_data.ammo_type.max_reserve else weapon_data.ammo_type.max_reserve
+func add_ammo(weapon_data: WeaponData, ammo_refill_count: int) -> int:
+	if not player_info or not weapon_data or not weapon_data.ammo_type or ammo_refill_count <= 0:
+		return 0
+	var ammo_type := weapon_data.ammo_type
+	var current_ammo: int = player_info.ammo_reserve.get(ammo_type, 0)
+	var space_left := maxi(ammo_type.max_reserve - current_ammo, 0)
+	var ammo_added := mini(ammo_refill_count, space_left)
+	if ammo_added > 0:
+		player_info.ammo_reserve[ammo_type] = current_ammo + ammo_added
+		var active_weapon := get_active_weapon()
+		if active_weapon and active_weapon.weapon_data and active_weapon.weapon_data.ammo_type == ammo_type:
+			player_info.ammo_changed.emit(active_weapon.current_mag, player_info.ammo_reserve[ammo_type])
+	return ammo_added
 
 func get_active_weapon() -> WeaponBase:
 	return weapon_inventory.get(active_weapon_slot, null)
@@ -124,6 +138,7 @@ func _on_weapon_fired(hip_recoil_kick: Vector2, aim_recoil_kick: Vector2) -> voi
 	if not player_info:
 		return
 	player_info.recoil_weapon.emit(hip_recoil_kick if not player_info.is_aiming else aim_recoil_kick)
+	player_info.ammo_changed.emit(get_active_weapon().current_mag, player_info.ammo_reserve.get(get_active_weapon().weapon_data.ammo_type,0))
 
 func equip_or_swap(weapon_data: WeaponData):
 	# Instantiate new weapon
@@ -136,13 +151,13 @@ func equip_or_swap(weapon_data: WeaponData):
 	if not weapon_inventory[weapon_data.weapon_slot]:
 		weapon_inventory[weapon_data.weapon_slot] = weapon
 	else:
-		throw_weapon(weapon_data.weapon_slot)
+		_throw_weapon(weapon_data.weapon_slot)
 		weapon_inventory[weapon_data.weapon_slot] = weapon
 	if not weapon_inventory[active_weapon_slot]:
 		_equip_weapon_at_slot(weapon_data.weapon_slot)
 	weapon.fired.connect(_on_weapon_fired)
 
-func throw_weapon(slot: WeaponData.WEAPON_SLOT):
+func _throw_weapon(slot: WeaponData.WEAPON_SLOT):
 	var weapon = weapon_inventory[slot]
 	if weapon:
 		# Spawn the weapon pickup scene and drop it in the world
@@ -160,6 +175,15 @@ func throw_weapon(slot: WeaponData.WEAPON_SLOT):
 		# Free existing weapon and set slot to null				
 		weapon.queue_free()
 		weapon_inventory[slot] = null
+
+func throw_current_weapon():
+	if weapon_inventory[active_weapon_slot] == null:
+		return
+	_throw_weapon(active_weapon_slot)
+	for slot in weapon_inventory.keys():
+		if slot != active_weapon_slot and weapon_inventory[slot] != null:
+			_equip_weapon_at_slot(slot)
+			break
 
 func _fire():
 	if player_camera:
@@ -207,10 +231,12 @@ func _physics_process(delta: float) -> void:
 		return
 
 	player_info.is_reloading = active_weapon.is_reload_active
-	if player_info.reload_pressed and active_weapon.can_reload():
+	var is_reserve_ammo_available:bool = player_info.ammo_reserve.get(active_weapon.weapon_data.ammo_type,0) > 0
+	if player_info.reload_pressed and active_weapon.can_reload() and is_reserve_ammo_available:
 		player_info.is_reloading = true
 		player_info.is_aiming = false
-		active_weapon.reload()
+		player_info.ammo_reserve[active_weapon.weapon_data.ammo_type] = await active_weapon.reload(player_info.ammo_reserve[active_weapon.weapon_data.ammo_type])
+		player_info.ammo_changed.emit(active_weapon.current_mag, player_info.ammo_reserve[active_weapon.weapon_data.ammo_type])
 
 	# Full Auto fire logic
 	if player_info.fire_held and \

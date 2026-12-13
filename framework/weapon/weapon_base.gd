@@ -198,16 +198,19 @@ func fire(aim_origin: Vector3,
 	await weapon_animation_component.fire_finished
 	fire_finished.emit()
 
-func reload() -> void:
+func reload(reserve_amount: int) -> int:
 	if not can_reload():
-		return
+		return reserve_amount
 	is_reload_active = true
 	weapon_animation_component.play_reload()
 	await weapon_animation_component.reload_finished
-	current_mag = weapon_data.mag_size
+	var difference = weapon_data.mag_size - current_mag
+	var refill = min(difference, reserve_amount)
+	current_mag += refill
 	ammo_changed.emit(current_mag, weapon_data.mag_size)
 	is_reload_active = false
 	reloaded.emit()
+	return reserve_amount - refill
 
 func cancel_actions() -> void:
 	is_reload_active = false

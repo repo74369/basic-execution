@@ -144,18 +144,23 @@ func _get_ledge_climb_query_results() -> void:
 	var forward := -player_character.global_transform.basis.z.normalized()
 	var origin := player_character.global_position
 
-	# Ledge Climb Detection Ray
-	var fwd_ray_from: Vector3 = origin + Vector3.UP * player_height
-	var fwd_ray_to: Vector3 = fwd_ray_from + forward * (ledge_detection_distance + player_width)
-	var fwd_ray_query_parameter = PhysicsRayQueryParameters3D.create(fwd_ray_from, fwd_ray_to, collision_layers_to_check, [player_character.get_rid()])
-	var fwd_result: Dictionary = space.intersect_ray(fwd_ray_query_parameter)
+	# Ledge Climb Detection Ray: probe from head height down to chest/waist height so jumping
+	# past the ledge lip does not cause the ray to shoot over the top of the obstacle.
+	var fwd_result: Dictionary = {}
+	var probe_heights: Array[float] = [player_height, player_height * 0.65, player_height * 0.4]
+	for h in probe_heights:
+		var fwd_ray_from: Vector3 = origin + Vector3.UP * h
+		var fwd_ray_to: Vector3 = fwd_ray_from + forward * (ledge_detection_distance + player_width)
+		var fwd_ray_query_parameter = PhysicsRayQueryParameters3D.create(fwd_ray_from, fwd_ray_to, collision_layers_to_check, [player_character.get_rid()])
+		fwd_result = space.intersect_ray(fwd_ray_query_parameter)
+		if not fwd_result.is_empty():
+			break
+
 	if fwd_result.is_empty():
 		_climb_query_result["ledge_detected"] = false
 		_climb_query_result["ledge_top_point_at_contact"] = Vector3.ZERO
 		_climb_query_result["landing_position"] = Vector3.ZERO
 		return
-	else:
-		_climb_query_result["ledge_detected"] = true
 	
 	# Ray down from above the wall to find the ledge top edge (nudged 5cm into the obstacle)
 	var nudge: Vector3 = forward * 0.05
@@ -169,6 +174,17 @@ func _get_ledge_climb_query_results() -> void:
 		_climb_query_result["ledge_top_point_at_contact"] = ledge_top_result["position"]
 
 	var ledge_surface_y: float = _climb_query_result["ledge_top_point_at_contact"].y
+	var height_above_feet: float = ledge_surface_y - origin.y
+
+	# Don't treat low ground obstacles as ledge climbs when vaulting is enabled,
+	# and don't climb surfaces at or below foot level.
+	if height_above_feet <= 0.4 or (player_character.is_on_floor() and enable_vault_malt and height_above_feet <= max_height_of_obstacle_to_vault):
+		_climb_query_result["ledge_detected"] = false
+		_climb_query_result["ledge_top_point_at_contact"] = Vector3.ZERO
+		_climb_query_result["landing_position"] = Vector3.ZERO
+		return
+
+	_climb_query_result["ledge_detected"] = true
 
 	# Landing position detection: 0.4m into the ledge, casting down through the ledge surface
 	var landing_depth: float = 0.4
@@ -189,8 +205,13 @@ func _check_which_action_can_be_performed(vault_query_result: Dictionary, climb_
 		# check if there is any obstacle for climbing
 		# Test move character by first lifting the character to landing height and translating to landing position
 		var start_transform = player_character.global_transform
-		start_transform.origin.y = climb_query_result["landing_position"].y + 0.01 # small buffer of 0.01
-		var motion: Vector3 = climb_query_result["landing_position"] - start_transform.origin
+		var clearance_y: float = max(climb_query_result["ledge_top_point_at_contact"].y, climb_query_result["landing_position"].y) + 0.05
+		start_transform.origin.y = clearance_y
+		var motion: Vector3 = Vector3(
+			climb_query_result["landing_position"].x - start_transform.origin.x,
+			0.0,
+			climb_query_result["landing_position"].z - start_transform.origin.z
+		)
 		if not player_character.test_move(start_transform, motion):
 			return ParkourAction.CLIMB
 	

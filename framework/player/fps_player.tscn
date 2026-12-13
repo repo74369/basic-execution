@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" uid="uid://dox0mq4nbf7cn" path="res://framework/player/fps_player.gd" id="1_ldm3q"]
 [ext_resource type="Script" uid="uid://bug245t8mq4rf" path="res://framework/player/player_components/player_info.gd" id="2_bjjt8"]
+[ext_resource type="Script" uid="uid://bnvgbofirccfy" path="res://framework/core/resource_scripts/ammo_type.gd" id="2_jqlq4"]
 [ext_resource type="Script" uid="uid://csvq3t1wexogd" path="res://framework/player/player_components/movement_controller.gd" id="2_p1q0c"]
+[ext_resource type="Resource" uid="uid://b3d0a74cjykcn" path="res://test/resources/light_ammo.tres" id="3_736ns"]
 [ext_resource type="Script" uid="uid://byikpmfxsnx7" path="res://framework/player/player_components/look_controller.gd" id="4_3ynlm"]
+[ext_resource type="Resource" uid="uid://dwtbfpvw8vd06" path="res://test/resources/9mm_ammo.tres" id="4_jcjv1"]
 [ext_resource type="Script" uid="uid://bw50ejwjinpgr" path="res://framework/player/player_components/movement_states/state_ground_movement.gd" id="4_puj0l"]
 [ext_resource type="Script" uid="uid://dmwp32uk5d6hp" path="res://framework/player/player_components/movement_states/sub_state_walk.gd" id="5_bjjt8"]
 [ext_resource type="Script" uid="uid://kvdb7q3n235y" path="res://framework/player/player_components/movement_states/sub_state_crouch.gd" id="6_86omr"]
@@ -16,10 +19,19 @@
 [ext_resource type="PackedScene" uid="uid://co6tbcgr7cynb" path="res://scenes/blaster_d_2.tscn" id="13_4hnq2"]
 [ext_resource type="PackedScene" uid="uid://c5xisr6pvndyk" path="res://scenes/blaster_g_2.tscn" id="14_i4p60"]
 [ext_resource type="Script" uid="uid://dr5sctu7js6yp" path="res://framework/player/player_components/weapon_manager.gd" id="15_aw6xt"]
-[ext_resource type="Script" path="res://framework/player/player_components/player_input_component.gd" id="16_input"]
+[ext_resource type="Script" uid="uid://bws82o4yereue" path="res://framework/player/player_components/player_input_component.gd" id="16_input"]
+[ext_resource type="PackedScene" uid="uid://cgromop7ayq7f" path="res://test/player_ui.tscn" id="18_bx1bx"]
+[ext_resource type="Script" uid="uid://4yveufvpjc7t" path="res://framework/player/player_components/weapon_sway_component.gd" id="19_75nfr"]
 
-[sub_resource type="Resource" id="Resource_dmsdt"]
+[sub_resource type="Resource" id="Resource_bx1bx"]
 script = ExtResource("2_bjjt8")
+health = 100.0
+stamina = 100.0
+armor = 50.0
+ammo_reserve = Dictionary[ExtResource("2_jqlq4"), int]({
+ExtResource("3_736ns"): 100,
+ExtResource("4_jcjv1"): 90
+})
 metadata/_custom_type_script = "uid://bug245t8mq4rf"
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dmsdt"]
@@ -29,7 +41,7 @@ height = 1.0
 
 [node name="FpsPlayer" type="CharacterBody3D" unique_id=39062709 node_paths=PackedStringArray("movement_controller", "look_controller", "player_neck", "player_camera", "crouch_collider", "standing_collider")]
 script = ExtResource("1_ldm3q")
-player_info = SubResource("Resource_dmsdt")
+player_info = SubResource("Resource_bx1bx")
 movement_controller = NodePath("MovementController")
 look_controller = NodePath("LookController")
 player_neck = NodePath("PlayerNeck")
@@ -88,9 +100,8 @@ use_impulse_vault = false
 priority = 30
 metadata/_custom_type_script = "uid://doetm16ucoh2s"
 
-[node name="WallRunState" type="Node" parent="MovementController" unique_id=101090512]
+[node name="WallRunState" type="Node" parent="MovementController" unique_id=1993787190]
 script = ExtResource("11_mwyeb")
-allow_look_influence = true
 priority = 40
 metadata/_custom_type_script = "uid://cka63ob31vsmn"
 
@@ -105,12 +116,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -0.198)
 
 [node name="Camera3D" type="Camera3D" parent="PlayerNeck/CameraEffectHinge" unique_id=1492223866]
 
-[node name="WeaponHolder" type="Node3D" parent="PlayerNeck" unique_id=1400964162]
+[node name="WeaponHinge" type="Node3D" parent="PlayerNeck" unique_id=1959866345]
+
+[node name="WeaponHolder" type="Node3D" parent="PlayerNeck/WeaponHinge" unique_id=1400964162]
 transform = Transform3D(0.99862117, 0, -0.05249387, 0, 1, 0, 0.05249387, 0, 0.99862117, 0.39165527, -0.33443272, -0.439992)
 
-[node name="blaster-d2" parent="PlayerNeck/WeaponHolder" unique_id=1894612593 instance=ExtResource("13_4hnq2")]
+[node name="blaster-d2" parent="PlayerNeck/WeaponHinge/WeaponHolder" unique_id=1894612593 instance=ExtResource("13_4hnq2")]
 
-[node name="blaster-g2" parent="PlayerNeck/WeaponHolder" unique_id=291022128 instance=ExtResource("14_i4p60")]
+[node name="blaster-g2" parent="PlayerNeck/WeaponHinge/WeaponHolder" unique_id=291022128 instance=ExtResource("14_i4p60")]
 visible = false
 
 [node name="CameraEffectsComponent" type="Node" parent="." unique_id=650309501 node_paths=PackedStringArray("effects_hinge")]
@@ -120,12 +133,19 @@ metadata/_custom_type_script = "uid://dgqbiu1g4apia"
 
 [node name="WeaponManager" type="Node" parent="." unique_id=222026333 node_paths=PackedStringArray("weapon_holder", "player_camera", "weapon_inventory")]
 script = ExtResource("15_aw6xt")
-weapon_holder = NodePath("../PlayerNeck/WeaponHolder")
+weapon_holder = NodePath("../PlayerNeck/WeaponHinge/WeaponHolder")
 player_camera = NodePath("../PlayerNeck/CameraEffectHinge/Camera3D")
 weapon_inventory = {
-0: NodePath("../PlayerNeck/WeaponHolder/blaster-d2"),
-1: NodePath("../PlayerNeck/WeaponHolder/blaster-g2"),
+0: NodePath("../PlayerNeck/WeaponHinge/WeaponHolder/blaster-d2"),
+1: NodePath("../PlayerNeck/WeaponHinge/WeaponHolder/blaster-g2"),
 2: null,
 3: null
 }
 metadata/_custom_type_script = "uid://dr5sctu7js6yp"
+
+[node name="WeaponSwayComponent" type="Node" parent="." unique_id=763372051 node_paths=PackedStringArray("weapon_hinge")]
+script = ExtResource("19_75nfr")
+weapon_hinge = NodePath("../PlayerNeck/WeaponHinge")
+metadata/_custom_type_script = "uid://4yveufvpjc7t"
+
+[node name="Control" parent="." unique_id=1992805889 instance=ExtResource("18_bx1bx")]

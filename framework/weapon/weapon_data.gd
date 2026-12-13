@@ -26,6 +26,7 @@ enum WEAPON_TYPE {PROJECTILE, HITSCAN}
 @export var hip_recoil_kick:Vector2
 @export var aim_recoil_kick:Vector2
 @export var ammo_type:AmmoType
+@export var ui_icon:Texture2D
 
 @export_category("Damage Info")
 ## Ignored if damage curve is set

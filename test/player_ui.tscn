@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://cgromop7ayq7f"]
+
+[ext_resource type="Script" uid="uid://bp4m7jbuh5ro" path="res://framework/ui/player_hud.gd" id="1_1yn1m"]
+[ext_resource type="Script" uid="uid://7r3bt7kbyjw6" path="res://framework/ui/weapon_hud.gd" id="1_3won2"]
+[ext_resource type="Texture2D" uid="uid://bvi2v4rxoh5v4" path="res://assets/weapons/icons/blaster-d.png" id="2_1yn1m"]
+
+[node name="Control" type="Control" unique_id=1992805889 node_paths=PackedStringArray("health_bar", "stamina_bar", "armor_bar", "weapon_hud")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_1yn1m")
+health_bar = NodePath("VBoxContainer/HealthBar")
+stamina_bar = NodePath("VBoxContainer/StaminaBar")
+armor_bar = NodePath("VBoxContainer/ArmorBar")
+weapon_hud = NodePath("WeaponHUD")
+
+[node name="WeaponHUD" type="Control" parent="." unique_id=1891493557 node_paths=PackedStringArray("weapon_display", "current_ammo_display", "max_ammo_display", "weapon_name")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("1_3won2")
+weapon_display = NodePath("PanelContainer/VBoxContainer/TextureRect")
+current_ammo_display = NodePath("PanelContainer/VBoxContainer/HBoxContainer/CurrentAmmoCount")
+max_ammo_display = NodePath("PanelContainer/VBoxContainer/HBoxContainer/ReserveAmmo")
+weapon_name = NodePath("PanelContainer/VBoxContainer/WeaponName")
+metadata/_custom_type_script = "uid://7r3bt7kbyjw6"
+
+[node name="PanelContainer" type="PanelContainer" parent="WeaponHUD" unique_id=2008869703]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -118.0
+grow_horizontal = 0
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-20, -20)
+offset_transform_visual_only = false
+
+[node name="VBoxContainer" type="VBoxContainer" parent="WeaponHUD/PanelContainer" unique_id=1097504984]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="WeaponHUD/PanelContainer/VBoxContainer" unique_id=1391035560]
+layout_mode = 2
+texture = ExtResource("2_1yn1m")
+
+[node name="WeaponName" type="Label" parent="WeaponHUD/PanelContainer/VBoxContainer" unique_id=688346178]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="WeaponHUD/PanelContainer/VBoxContainer" unique_id=1073626303]
+layout_mode = 2
+
+[node name="CurrentAmmoCount" type="Label" parent="WeaponHUD/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1515722788]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="space" type="Label" parent="WeaponHUD/PanelContainer/VBoxContainer/HBoxContainer" unique_id=870720700]
+layout_mode = 2
+text = "/"
+
+[node name="ReserveAmmo" type="Label" parent="WeaponHUD/PanelContainer/VBoxContainer/HBoxContainer" unique_id=229799444]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=119664094]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -89.0
+offset_right = 200.0
+grow_vertical = 0
+
+[node name="ArmorBar" type="ProgressBar" parent="VBoxContainer" unique_id=1956506847]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(20, -20)
+offset_transform_visual_only = false
+
+[node name="HealthBar" type="ProgressBar" parent="VBoxContainer" unique_id=1059215550]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(20, -20)
+offset_transform_visual_only = false
+
+[node name="StaminaBar" type="ProgressBar" parent="VBoxContainer" unique_id=1653762491]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(20, -20)
+offset_transform_visual_only = false
